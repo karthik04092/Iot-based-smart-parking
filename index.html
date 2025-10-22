@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h1>Welcome to Smart Parking System</h1>
+    <p>Find and book parking slots in real-time.</p>
+    
+    <div class="actions">
+        {% if not session.user_id %}
+            <a href="{{ url_for('login') }}" class="btn">Login</a>
+            <a href="{{ url_for('signup') }}" class="btn">Sign Up</a>
+        {% else %}
+            <a href="{{ url_for('dashboard') }}" class="btn">Go to Dashboard</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

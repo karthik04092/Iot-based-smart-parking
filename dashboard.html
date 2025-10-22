@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    {% if session.is_admin %}
+    <div class="admin-banner">
+        <h2>Admin Dashboard</h2>
+        <p class="admin-notice">You are logged in as Administrator</p>
+    </div>
+    {% else %}
+    <h2>Parking Dashboard</h2>
+    {% endif %}
+
+    <div class="parking-grid">
+        {% for slot in slots %}
+        <div id="slot-{{ slot.id }}" class="parking-slot slot-{{ slot.status }}">
+            <h3>Parking Slot {{ slot.id }}</h3>
+            <div id="slot-info-{{ slot.id }}" class="slot-info">
+                <div class="status-info">
+                    Status: <span class="status-text">{{ slot.status|title }}</span>
+                </div>
+                {% if slot.user_id %}
+                    <div class="user-info">
+                        <p>Booked by: {{ slot.name }}</p>
+                        <p>Vehicle: {{ slot.vehicle_number }}</p>
+                    </div>
+                {% endif %}
+            </div>
+            
+            {% if session.is_admin %}
+                <div class="admin-controls">
+                    {% if slot.status != 'free' %}
+                        <form action="{{ url_for('free_slot', slot_id=slot.id) }}" method="post" class="admin-form">
+                            <button type="submit" class="btn btn-admin">Free Slot</button>
+                        </form>
+                    {% else %}
+                        <span class="status-badge">Slot is Free</span>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="user-controls">
+                    {% if slot.status == 'free' %}
+                        <a href="{{ url_for('book_slot', slot_id=slot.id) }}" class="btn">Book Now</a>
+                    {% elif slot.status == 'booked' and slot.user_id == session.user_id %}
+                        <a href="{{ url_for('pay_slot', slot_id=slot.id) }}" class="btn">Pay Now</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% endblock %}
